@@ -68,7 +68,15 @@ message("DataStax C++ driver built successfully")
 
 # Find vcpkg dependencies
 find_package(OpenSSL REQUIRED)
-find_package(libuv CONFIG REQUIRED)
+find_package(libuv CONFIG)
+if(NOT libuv_FOUND)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(LIBUV REQUIRED libuv)
+    add_library(libuv::uv INTERFACE IMPORTED)
+    target_link_libraries(libuv::uv INTERFACE ${LIBUV_LIBRARIES})
+    target_include_directories(libuv::uv INTERFACE ${LIBUV_INCLUDE_DIRS})
+    target_link_directories(libuv::uv INTERFACE ${LIBUV_LIBRARY_DIRS})
+endif()
 find_package(ZLIB REQUIRED)
 
 include_directories(src/include)
